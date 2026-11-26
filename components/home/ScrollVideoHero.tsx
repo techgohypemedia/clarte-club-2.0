@@ -36,7 +36,6 @@ const LOGO_MASK = {
 } as const
 
 const DESKTOP_POSTER = `${DESKTOP_PREFIX}0001${DESKTOP_SUFFIX}`
-const MOBILE_POSTER = `${MOBILE_PREFIX}0001${MOBILE_SUFFIX}`
 
 function formatDesktopFrameIndex(index: number): string {
   return String(index + 1).padStart(4, "0")
@@ -127,6 +126,11 @@ export function ScrollVideoHero() {
     return () => window.removeEventListener("resize", checkMobile)
   }, [])
 
+  // Mobile uses MobileVideoHero instead (this component is hidden there): skip the loader and its scroll lock
+  useEffect(() => {
+    if (isMobileState === true) setLoaderDone(true)
+  }, [isMobileState])
+
   // Loader is first-visit only: if this browser has already seen it, drop it right away
   useEffect(() => {
     try {
@@ -185,7 +189,8 @@ export function ScrollVideoHero() {
 
   // Optimized Async Progressive Preloader (Instant First Frame + Accelerated Decode + Background Streaming)
   useEffect(() => {
-    if (isMobileState === null) return
+    // Don't download frames on mobile (hidden there; MobileVideoHero is shown instead)
+    if (isMobileState === null || isMobileState) return
     let mounted = true
 
     const images: HTMLImageElement[] = []
@@ -552,7 +557,8 @@ export function ScrollVideoHero() {
         {/* High Performance Pure Video Canvas (Instant Hydration, Zero Loading Screen) */}
         {/* Server-rendered poster: visible instantly (before JS/frames load), covered by the canvas once drawing starts */}
         <picture>
-          <source media="(max-width: 767px)" srcSet={MOBILE_POSTER} />
+          {/* Mobile: tiny placeholder so the hidden desktop poster isn't downloaded */}
+          <source media="(max-width: 767px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={DESKTOP_POSTER}

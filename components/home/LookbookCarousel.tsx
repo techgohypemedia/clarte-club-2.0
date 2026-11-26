@@ -5,6 +5,9 @@ import Image from "next/image"
 import Link from "next/link"
 import { motion } from "framer-motion"
 import SimpleMarquee from "@/components/fancy/blocks/simple-marquee"
+import { ViewportVideo } from "@/components/ui/ViewportVideo"
+
+const MOBILE_LOOKBOOK_VIDEO = "https://pub-cc1aedfde6bb4a59bc28137b88a01290.r2.dev/IMG_2277-mobile.mp4"
 
 export type LookbookSlide = {
   id: string
@@ -113,7 +116,19 @@ export function LookbookCarousel() {
         viewport={{ once: true, margin: "-30px" }}
         transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
       >
-        {/* Row 1 — scrolls LEFT */}
+        {/* Mobile (< md): video in place of row 1. A hidden (display:none) video never plays. */}
+        <div className="px-4 md:hidden">
+          <div className="relative mx-auto aspect-[9/16] w-full max-w-[420px] overflow-hidden rounded-xl bg-zinc-950">
+            <ViewportVideo
+              src={MOBILE_LOOKBOOK_VIDEO}
+              rootMargin={400}
+              className="absolute inset-0 size-full object-cover object-center"
+            />
+          </div>
+        </div>
+
+        {/* Row 1 — scrolls LEFT (desktop/tablet only) */}
+        <div className="hidden md:block">
         <SimpleMarquee
           direction="left"
           baseVelocity={20}
@@ -129,6 +144,7 @@ export function LookbookCarousel() {
             <SocialCard key={slide.id} slide={slide} />
           ))}
         </SimpleMarquee>
+        </div>
 
         <div className="mt-3" />
 
